@@ -135,7 +135,7 @@ export default function HeroSection() {
           .benefit-icon svg{width:20px;height:20px}
           .benefit-label{font-size:12px;white-space:normal}
         }
-        .hero-eyebrow{border:1px solid #fff4d6;background:linear-gradient(180deg,#fff3d3,#f1dba6);box-shadow:${theme.effects.badge}}
+        .hero-eyebrow{border:1px solid #fff;background:linear-gradient(180deg,#fff 0%,#f6f6f4 100%);box-shadow:inset 0 2px 0 #fff,inset 0 -2px 3px rgba(20,45,32,.08),0 3px 0 #e4e1d8,0 6px 0 rgba(186,145,61,.28),0 12px 18px rgba(20,45,32,.16)}
         .benefit-icon{box-shadow:${theme.effects.icon};transition:transform .25s ease}
         .benefit-item:hover .benefit-icon{transform:translateY(-4px)}
         .features-link{cursor:pointer}

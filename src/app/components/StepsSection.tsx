@@ -109,7 +109,7 @@ const css = `
   .hw{position:relative;overflow:hidden;padding:40px 5vw;background:radial-gradient(circle at 60% 60%,${c.white} 0,${c.cream} 70%);color:${c.ink};font-family:${theme.typography.primary}}
   .hw-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:2rem;align-items:start;max-width:1200px;margin:0 auto}
   .hw-wrap>div{margin-top:28px}
-  .hw-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:${c.mint};box-shadow:${e.badge};color:${c.forestDeep};font-size:13px;font-weight:${theme.typography.displayWeight}}
+  .hw-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid #fff;border-radius:999px;background:linear-gradient(180deg,#fff 0%,#f6f6f4 100%);box-shadow:inset 0 2px 0 #fff,inset 0 -2px 3px rgba(20,45,32,.08),0 3px 0 #e4e1d8,0 6px 0 rgba(186,145,61,.28),0 12px 18px rgba(20,45,32,.16);color:${c.forestDeep};font-size:13px;font-weight:${theme.typography.displayWeight}}
   .hw h2{margin:16px 0 12px;color:${c.forestDeep};font-size:2rem;font-weight:${theme.typography.displayWeight};line-height:1.18}
   .hw h2 span{display:block}.hw h2 span+span{color:${c.gold}}
   .hw-sub{margin:0 0 20px;color:${c.muted};font-size:13.5px;line-height:1.6}

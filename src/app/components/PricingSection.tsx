@@ -49,6 +49,7 @@ function Heading({ badge, title, text }: { badge: string; title: string; text?: 
 const css = `
   html{scroll-behavior:smooth}
   .ls{padding:44px 5vw;background:${theme.colors.cream};color:${theme.colors.ink}}
+  .ls-pricing{background:${theme.colors.cream} url("/hero/planhero.png") center/cover no-repeat}
   .ls h2{margin:16px 0 10px;color:${theme.colors.forestDeep};font-size:clamp(26px,2.6vw,38px);line-height:1.2}
   .ls p{margin:0 0 18px;line-height:1.55}
   .ls-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:36px;align-items:center}
@@ -83,27 +84,27 @@ export default function PricingSection() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
-    <section className="ls ls-split" id="pricing">
-      <div>
-        <Heading badge={L("Pricing & Packages", "الأسعار والباقات")} title={L("Choose the Perfect Plan", "اختر الباقة المناسبة")} text={L("Flexible pricing plans for businesses of all sizes.", "باقات مرنة للأعمال بجميع أحجامها.")} />
-        <Button label={L("View All Features", "عرض كل المميزات")} href="#smart-features" />
-      </div>
-      <div className="ls-plans">
-        {plans.map((plan) => (
-          <div className={`ls-card ls-plan${plan.popular ? " popular" : ""}`} key={plan.price}>
-            {plan.popular && <em>{L("Most Popular", "الأكثر طلبًا")}</em>}
-            <h3>{plan.name}</h3>
-            <strong>{L("SAR", "ر.س")} {plan.price} <small>/ {L("year", "سنويًا")}</small></strong>
-            <ul>
-              {plan.list.map((item) => (
-                <li key={item}><Check size={16} /> {item}</li>
-              ))}
-            </ul>
-            <Button label={L("Get Started", "ابدأ الآن")} kind={plan.popular ? "" : "light"} />
-          </div>
-        ))}
-      </div>
-    </section>
+      <section className="ls ls-split ls-pricing" id="pricing">
+        <div>
+          <Heading badge={L("Pricing & Packages", "الأسعار والباقات")} title={L("Choose the Perfect Plan", "اختر الباقة المناسبة")} text={L("Flexible pricing plans for businesses of all sizes.", "باقات مرنة للأعمال بجميع أحجامها.")} />
+          <Button label={L("View All Features", "عرض كل المميزات")} href="#smart-features" />
+        </div>
+        <div className="ls-plans">
+          {plans.map((plan) => (
+            <div className={`ls-card ls-plan${plan.popular ? " popular" : ""}`} key={plan.price}>
+              {plan.popular && <em>{L("Most Popular", "الأكثر طلبًا")}</em>}
+              <h3>{plan.name}</h3>
+              <strong>{L("SAR", "ر.س")} {plan.price} <small>/ {L("year", "سنويًا")}</small></strong>
+              <ul>
+                {plan.list.map((item) => (
+                  <li key={item}><Check size={16} /> {item}</li>
+                ))}
+              </ul>
+              <Button label={L("Get Started", "ابدأ الآن")} kind={plan.popular ? "" : "light"} />
+            </div>
+          ))}
+        </div>
+      </section>
     </>
   );
 }

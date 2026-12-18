@@ -33,7 +33,7 @@ function subscribe(notify: () => void) {
 
 const css = `
   html{scroll-behavior:smooth}
-  .ls{padding:36px 5vw 48px;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary}}
+  .ls{margin:0;padding:48px 5vw 56px;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary}}
   .ls-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;max-width:1060px;margin:0 auto;padding:28px 32px;border:1px solid ${c.white};border-radius:20px;background-size:cover;background-position:center;box-shadow:${e.surface}}
   .ls h2{margin:0 0 10px;color:${c.forestDeep};font-size:1.75rem;font-weight:${theme.typography.displayWeight};line-height:1.2}
   .ls h2 em{color:${c.gold};font-style:normal}

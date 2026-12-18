@@ -91,7 +91,7 @@ const css = `
   html{scroll-behavior:smooth}
   .ft{overflow:hidden;padding:40px 3vw;background:radial-gradient(circle at 50% 65%,${c.white} 0,${c.cream} 70%);color:${c.ink};font-family:${theme.typography.primary}}
   .ft-head{text-align:center}
-  .ft-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:${c.mint};box-shadow:${e.badge};color:${c.forestDeep};font-size:13px;font-weight:${theme.typography.displayWeight}}
+  .ft-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid #fff;border-radius:999px;background:linear-gradient(180deg,#fff 0%,#f6f6f4 100%);box-shadow:inset 0 2px 0 #fff,inset 0 -2px 3px rgba(20,45,32,.08),0 3px 0 #e4e1d8,0 6px 0 rgba(186,145,61,.28),0 12px 18px rgba(20,45,32,.16);color:${c.forestDeep};font-size:13px;font-weight:${theme.typography.displayWeight}}
   .ft h2{margin:14px 0 10px;color:${c.forestDeep};font-size:2rem;font-weight:${theme.typography.displayWeight};line-height:1.18;letter-spacing:-.025em}
   .ft h2 span{display:block}
   .ft h2 span+span{color:${c.gold}}
