@@ -63,7 +63,7 @@ const icon3d = (Icon: typeof Package) => (
 );
 
 const css = `
-  .in{position:relative;overflow:hidden;padding:24px 5vw;background:radial-gradient(circle at 50% 62%,${c.white} 0,${c.cream} 75%);color:${c.ink};font-family:${theme.typography.primary};text-align:center}
+  .in{position:relative;overflow:hidden;padding:70px 5vw 48px;background:radial-gradient(circle at 50% 62%,${c.white} 0,${c.cream} 75%);color:${c.ink};font-family:${theme.typography.primary};text-align:center}
   .in-corner{position:absolute;width:188px;height:188px;pointer-events:none}
   .in-tl{top:0;left:0}.in-br{right:0;bottom:0;transform:rotate(180deg)}
   .in-badge{position:relative;display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid #fff;border-radius:999px;background:linear-gradient(180deg,#fff 0%,#f7f6f1 100%);box-shadow:inset 0 2px 0 #fff,inset 0 -2px 3px rgba(20,45,32,.08),0 3px 0 #e4e1d8,0 6px 0 rgba(186,145,61,.28),0 12px 18px rgba(20,45,32,.16);color:${c.forestDeep};font-size:13px;font-weight:${theme.typography.displayWeight}}
@@ -82,12 +82,13 @@ const css = `
   .in-hub b{font-size:2.7cqw;line-height:1.2}
   .in-hub small{font-size:1.1cqw}
   .in-hub small:after{display:block;width:3cqw;height:.3cqw;margin:.8cqw auto 0;background:${c.gold};content:""}
-  .in-3d{position:relative;display:block;width:3.3cqw;height:3.3cqw}
+  /* Icons chhote kiye: card icon 3.3 -> 2.6cqw, center icon 4.5 -> 3.3cqw */
+  .in-3d{position:relative;display:block;width:2.6cqw;height:2.6cqw}
   .in-3d svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:2}
-  .in-d2{color:#4d3608;translate:.35cqw .45cqw;filter:blur(.15cqw)}
-  .in-d1{color:#a57a22;translate:.18cqw .22cqw}
+  .in-d2{color:#4d3608;translate:.28cqw .36cqw;filter:blur(.12cqw)}
+  .in-d1{color:#a57a22;translate:.14cqw .18cqw}
   .in-top{color:#ffe29a}
-  .in-hub .in-3d{width:4.5cqw;height:4.5cqw;margin-bottom:.6cqw}
+  .in-hub .in-3d{width:3.3cqw;height:3.3cqw;margin-bottom:.6cqw}
   .in-list{margin:0;padding:0;list-style:none}
   .in-item{position:absolute;width:28%;height:18.46%;opacity:0;translate:0 20px;transition:opacity .6s ease var(--d),translate .6s ease var(--d)}
   .in-in .in-item{opacity:1;translate:none}
@@ -101,14 +102,15 @@ const css = `
   @keyframes in-flow{to{stroke-dashoffset:-15}}
   @keyframes in-turn{to{transform:rotateY(360deg)}}
   @media(max-width:760px){
-    .in{padding:36px 20px}
+    .in{padding:70px 20px 48px}
     .in-corner{width:96px;height:96px}
     .in-stage{aspect-ratio:auto;container-type:normal;display:flex;flex-direction:column;align-items:center;gap:24px}
     .in-lines{display:none}
     .in-hub{position:relative;left:auto;top:auto;width:140px;border-width:4px;box-shadow:0 5px 0 #8c6a24,0 12px 24px rgba(20,45,32,.3)}
     .in-hub b{font-size:23px}.in-hub small{font-size:11px}
     .in-hub small:after{width:28px;height:3px;margin-top:6px}
-    .in-3d{width:25px;height:25px}.in-hub .in-3d{width:38px;height:38px}
+    .in-3d{width:20px;height:20px}.in-hub .in-3d{width:30px;height:30px}
+    .in-d2{translate:2px 2px;filter:blur(.6px)}.in-d1{translate:1px 1px}
     .in-list{display:grid;gap:18px;width:100%;max-width:320px}
     .in-item{position:static;width:100%;height:82px}
     .in-card{gap:10px;padding-inline:8px 18px;box-shadow:0 4px 0 #eadbb6,0 10px 18px rgba(60,45,10,.16)}

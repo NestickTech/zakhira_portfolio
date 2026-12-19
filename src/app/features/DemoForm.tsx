@@ -16,7 +16,8 @@ const FORM_PADDING = "26px";     // card ke andar padding
 const FIELD_HEIGHT = "44px";     // har input / select ki height
 const FIELD_GAP = "14px";        // fields ke beech gap
 const TEXTAREA_HEIGHT = "100px"; // message box ki height
-const SECTION_PAD_Y = "40px";    // section ki upar/neeche jagah
+const SECTION_PAD_TOP = "70px";  // section ke upar ka gap (baaki sections jaisa)
+const SECTION_PAD_BOTTOM = "40px"; // section ke neeche ka gap
 
 // Backend ka URL (POST, JSON). Khali hai to sirf success message dikhta hai.
 const DEMO_ENDPOINT = "";
@@ -79,7 +80,7 @@ const chevron = (color: string) =>
 
 const css = `
   .dm{--w:${FORM_WIDTH};--pad:${FORM_PADDING};--fh:${FIELD_HEIGHT};--gap:${FIELD_GAP};--ta:${TEXTAREA_HEIGHT};
-    width:100%;padding:${SECTION_PAD_Y} 0;background:radial-gradient(circle at 50% 55%,${c.white} 0,${c.cream} 70%);color:${c.ink};font-family:${theme.typography.primary};overflow-x:clip}
+    width:100%;padding:${SECTION_PAD_TOP} 0 ${SECTION_PAD_BOTTOM};background:${c.cream};color:${c.ink};font-family:${theme.typography.primary};overflow-x:clip}
   .dm *{box-sizing:border-box}
   .dm-wrap{width:var(--w);margin:0 auto}
 
@@ -120,7 +121,7 @@ const css = `
 
   @media(prefers-reduced-motion:reduce){.dm *{transition:none!important}}
   @media(max-width:1000px){
-    .dm{--w:92%;--pad:30px;padding:56px 0}
+    .dm{--w:92%;--pad:30px;padding:${SECTION_PAD_TOP} 0 56px}
     .dm-form{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media(max-width:620px){

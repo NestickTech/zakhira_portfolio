@@ -1,13 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ElementType, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, HelpCircle, Plus, Sparkles } from "lucide-react";
 import CtaSection from "../components/CtaSection";
-import theme from "../lib/theme";
-
-const c = theme.colors;
-const e = theme.effects;
 
 type Lang = "en" | "ar";
 type Plan = { id: string; name: string; desc: string; price: number | null; features: string[] };
@@ -25,22 +21,58 @@ const subscribe = (notify: () => void) => {
 };
 const useStored = (key: string) => useSyncExternalStore(subscribe, () => read(key), () => "");
 
-// Scroll par element andar aata hai (sirf ek baar)
-function useReveal<T extends HTMLElement>() {
+// Element screen par aate hi ek baar "shown" ho jata hai
+function useShown<T extends Element>(threshold = 0.15) {
   const ref = useRef<T>(null);
+  const [shown, setShown] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => {
+    const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        el.classList.add("in");
-        observer.disconnect();
+        setShown(true);
+        io.disconnect();
       }
-    }, { threshold: 0.15 });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return ref;
+    }, { threshold });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, shown] as const;
+}
+
+// Tailwind-only reveal: opacity + transform transition, delay in ms.
+// `from` = starting offset (full class names, e.g. "translate-y-[26px]").
+// Do not put hover transforms on the same element, put them on a child.
+function Reveal({
+  as: Tag = "div",
+  delay = 0,
+  from = "translate-y-[26px]",
+  duration = "duration-[800ms]",
+  className = "",
+  children,
+  ...rest
+}: {
+  as?: ElementType;
+  delay?: number;
+  from?: string;
+  duration?: string;
+  className?: string;
+  children?: ReactNode;
+  [k: string]: unknown;
+}) {
+  const [ref, shown] = useShown<HTMLElement>();
+  return (
+    <Tag
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`transition-all ${duration} ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none ${
+        shown ? "translate-y-0 scale-100 opacity-100" : `opacity-0 ${from}`
+      } ${className}`}
+      {...rest}
+    >
+      {children}
+    </Tag>
+  );
 }
 
 // FAQ ke left wali image (Unsplash, free to use). Apni image lagani ho to sirf yeh link badal dein
@@ -110,130 +142,22 @@ const text = {
   },
 };
 
-const css = `
-  .pr{margin-top:-72px;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary}}
-  .pr *{box-sizing:border-box}
-  .pr p{margin:0;color:${c.muted};font-size:14px;line-height:1.6}
-
-  /* Hero */
-  .pr-hero{position:relative;isolation:isolate;overflow:hidden;padding:130px 20px 44px;text-align:center}
-  .pr-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/hero/back.png) center/cover no-repeat,${c.cream}}
-  .pr[dir=rtl] .pr-hero::before{transform:scaleX(-1)}
-  .pr-hero-in{max-width:700px;margin:0 auto}
-  .pr-hero-in>*{animation:pr-rise .8s cubic-bezier(.2,.8,.2,1) both}
-  .pr-hero-in>h1{animation-delay:.1s}.pr-hero-in>p{animation-delay:.2s}.pr-hero-in>.pr-toggle{animation-delay:.3s}.pr-hero-in>.pr-saveline{animation-delay:.4s}
-  .pr-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:linear-gradient(180deg,#ffffff 0%,#f6f6f4 100%);border:1px solid #fff;color:${c.forestDeep};font-size:13px;font-weight:700;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 3px rgba(20,45,32,.08),0 3px 0 #e4e1d8,0 6px 0 rgba(186,145,61,.28),0 14px 22px rgba(20,45,32,.18)}
-  .pr-badge svg{width:15px;height:15px;color:${c.gold}}
-  .pr h1{margin:18px 0 12px;color:${c.forestDeep};font-size:clamp(28px,3.4vw,44px);font-weight:750;letter-spacing:-.035em;line-height:1.15}
-  .pr h1 em{position:relative;display:inline-block;color:${c.gold};font-style:normal}
-  .pr h1 em::after{position:absolute;right:0;bottom:-6px;left:12px;height:7px;border-top:3px solid ${c.gold};border-radius:50%;content:"";transform:rotate(-1deg)}
-  .pr[dir=rtl] h1{letter-spacing:0;line-height:1.4}
-  .pr-hero p{max-width:520px;margin:0 auto;color:${c.ink};font-size:clamp(14px,1.3vw,16px)}
-
-  /* Billing filters */
-  .pr-toggle{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(100%,520px);margin:26px auto 0;padding:5px;border:1px solid rgba(201,162,77,.6);border-radius:999px;background:linear-gradient(180deg,#fdf8ec 0%,#fcf6e8 100%);box-shadow:inset 0 2px 0 #fffaf0,inset 0 -5px 8px -7px rgba(186,145,61,.1),0 1px 2px rgba(20,45,32,.05),0 4px 8px rgba(20,45,32,.07)}
-  .pr-ind{position:absolute;top:5px;bottom:5px;inset-inline-start:5px;width:calc((100% - 10px) / var(--n));border-radius:999px;background:${c.forest};box-shadow:${e.button};transform:translateX(calc(var(--i) * 100%));transition:transform .5s cubic-bezier(.34,1.3,.64,1)}
-  .pr[dir=rtl] .pr-ind{transform:translateX(calc(var(--i) * -100%))}
-  .pr-toggle button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;border:0;border-radius:999px;background:none;color:${c.ink};font:650 13px ${theme.typography.primary};white-space:nowrap;cursor:pointer;transition:color .3s ease}
-  .pr-toggle button[aria-pressed=true]{color:${c.white}}
-  .pr-toggle button:not([aria-pressed=true]):hover{color:${c.forest}}
-  .pr-chip{padding:1px 7px;border-radius:999px;background:${c.mint};color:${c.forestDeep};font-size:10.5px;font-weight:700}
-  .pr-saveline{margin-top:14px!important;min-height:22px;color:${c.forestDeep}!important;font-size:13px!important;font-weight:600}
-
-  /* Plans */
-  .pr-wrap{width:100%;padding:28px max(20px,calc((100% - 1100px) / 2)) 0;background:${c.cream}}
-  .pr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch;padding-bottom:48px}
-  .pr-grid:not(.in) .pr-card{opacity:0}
-  .pr-card{position:relative;display:flex;flex-direction:column;padding:28px 24px;border:1px solid rgba(201,162,77,.6);border-radius:20px;background:linear-gradient(180deg,#fdf8ec 0%,#fcf6e8 100%);box-shadow:inset 0 2px 0 #fffaf0,inset 0 -5px 8px -7px rgba(186,145,61,.1),0 1px 2px rgba(20,45,32,.05),0 4px 8px rgba(20,45,32,.07);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease}
-  .pr-grid.in .pr-card{animation:pr-rise .8s cubic-bezier(.2,.8,.2,1) var(--d) backwards}
-  .pr-card:hover{transform:translateY(-6px);box-shadow:inset 0 2px 0 #fffaf0,inset 0 -5px 8px -7px rgba(186,145,61,.14),0 2px 4px rgba(20,45,32,.07),0 8px 14px rgba(20,45,32,.1)}
-  .pr-card.pop{background:linear-gradient(180deg,#0a6a50 0%,${c.forest} 45%,${c.forestDeep} 100%);border-color:rgba(216,178,90,.75);color:${c.white};transform:translateY(-10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 10px -8px rgba(0,0,0,.2),0 2px 4px rgba(20,45,32,.1),0 8px 16px rgba(20,45,32,.16)}
-  .pr-card.pop:hover{transform:translateY(-16px)}
-  .pr-flag{position:absolute;top:-14px;inset-inline-start:50%;translate:-50% 0;padding:5px 14px;border-radius:999px;background:linear-gradient(180deg,#fff3d3,#f1dba6);color:${c.forestDeep};font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 3px 0 rgba(186,145,61,.5),0 8px 14px rgba(20,45,32,.2)}
-  .pr[dir=rtl] .pr-flag{translate:50% 0}
-  .pr-card h2{margin:0 0 4px;color:${c.forestDeep};font-size:1.15rem;font-weight:700}
-  .pr-card.pop h2{color:${c.white}}
-  .pr-card.pop p{color:rgba(255,255,255,.78)}
-  .pr-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:18px 0 2px;color:${c.forestDeep}}
-  .pr-card.pop .pr-price{color:${c.white}}
-  .pr-price b{display:inline-block;font-size:2.2rem;font-weight:750;letter-spacing:-.03em;line-height:1;animation:pr-pop .5s cubic-bezier(.2,.8,.2,1) both}
-  .pr-price span{font-size:13px;font-weight:600;opacity:.75}
-  .pr-old{font-size:13px;font-weight:600;text-decoration:line-through;opacity:.5;animation:pr-pop .5s both}
-  .pr-bill{min-height:20px;font-size:12.5px!important;animation:pr-pop .5s both}
-  .pr-list{flex:1;margin:18px 0 22px;padding:18px 0 0;border-top:1px solid ${c.creamDeep};list-style:none;font-size:13.5px;line-height:1.5}
-  .pr-card.pop .pr-list{border-top-color:rgba(255,255,255,.18)}
-  .pr-list li{display:flex;gap:9px;margin-bottom:9px}
-  .pr-grid.in .pr-list li{animation:pr-rise .6s cubic-bezier(.2,.8,.2,1) calc(var(--d) + .3s + var(--k) * .06s) backwards}
-  .pr-list svg{flex:none;width:16px;height:16px;margin-top:2px;color:${c.gold}}
-  .pr-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:999px;background:${c.forest};box-shadow:${e.button};color:${c.white};font:700 13px ${theme.typography.primary};text-decoration:none;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
-  .pr-btn:hover{transform:translateY(-2px);box-shadow:${e.buttonHover}}
-  .pr-btn:active{transform:translateY(2px);box-shadow:${e.buttonPressed}}
-  .pr-btn svg{width:15px;height:15px;transition:transform .2s ease}
-  .pr-btn:hover svg{transform:translateX(4px)}
-  .pr-card.pop .pr-btn{background:linear-gradient(180deg,#fff3d3,#f1dba6);color:${c.forestDeep}}
-  .pr[dir=rtl] .pr-btn svg{transform:scaleX(-1)}
-  .pr[dir=rtl] .pr-btn:hover svg{transform:scaleX(-1) translateX(4px)}
-
-  .pr a,.pr button,.pr summary,.pr [role=button]{cursor:pointer}
-  .pr button:disabled{cursor:not-allowed}
-
-  /* Scroll reveal */
-  .pr-reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform 1s cubic-bezier(.16,1,.3,1)}
-  .pr-reveal.in{opacity:1;transform:none}
-
-  /* FAQ */
-  .pr-faq{display:grid;grid-template-columns:5fr 6fr;gap:36px;align-items:center;max-width:1100px;margin:32px auto 0;padding:28px;border:1px solid rgba(201,162,77,.6);border-radius:22px;background:linear-gradient(180deg,#fdf8ec 0%,#fcf6e8 100%);box-shadow:inset 0 2px 0 #fffaf0,inset 0 -5px 8px -7px rgba(186,145,61,.1),0 1px 2px rgba(20,45,32,.05),0 4px 8px rgba(20,45,32,.07)}
-  .pr-faq-img{position:relative;align-self:stretch;min-height:340px;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,${c.forest},${c.forestDeep});border:1px solid rgba(186,145,61,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 8px 16px rgba(20,45,32,.14);animation:pr-float 7s ease-in-out infinite}
-  .pr-faq-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
-  .pr-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;color:${c.white};text-align:center;font-size:15px;font-weight:600}
-  .pr-fallback svg{width:68px;height:68px;color:${c.gold}}
-  .pr-faq h2{margin:0 0 6px;color:${c.forestDeep};font-size:1.3rem;border-inline-start:4px solid ${c.gold};padding-inline-start:12px}
-  .pr .pr-faq h2{margin:0 0 6px;font-size:1.3rem;font-weight:700;line-height:1.3;letter-spacing:0;text-align:start}
-  .pr .pr-faq-sub{margin-bottom:12px!important;text-align:start}
-  .pr-q{border-bottom:1px solid ${c.creamDeep}}
-  .pr-q:last-child{border-bottom:0}
-  .pr-q button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:14px 0;border:0;background:none;color:${c.forestDeep};font:650 14.5px ${theme.typography.primary};text-align:start;cursor:pointer;transition:color .25s ease}
-  .pr-q button:hover{color:${c.green}}
-  .pr-q i{display:grid;flex:none;place-items:center;width:28px;height:28px;border-radius:50%;background:${c.creamDeep};color:${c.forest};transition:transform .4s cubic-bezier(.34,1.3,.64,1),background .3s ease,color .3s ease}
-  .pr-q i svg{width:15px;height:15px}
-  .pr-q.open i{transform:rotate(135deg);background:${c.forest};color:${c.white}}
-  .pr-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
-  .pr-q.open .pr-a{grid-template-rows:1fr}
-  .pr-a>div{overflow:hidden}
-  .pr-a p{padding:0 0 14px;font-size:13.5px;opacity:0;transform:translateY(-6px);transition:opacity .35s ease .1s,transform .35s ease .1s}
-  .pr-q.open .pr-a p{opacity:1;transform:none}
-  .pr-bottom{height:48px}
-
-  @keyframes pr-rise{from{opacity:0;transform:translateY(26px)}}
-  @keyframes pr-pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
-  @keyframes pr-float{50%{transform:translateY(-8px)}}
-  @media(prefers-reduced-motion:reduce){
-    .pr *,.pr *::before{animation:none!important;transition:none!important}
-    .pr-reveal,.pr-grid:not(.in) .pr-card{opacity:1;transform:none}
-  }
-  @media(max-width:1000px){
-    .pr{margin-top:-84px}
-    .pr-hero{padding-top:120px}
-    .pr-grid{grid-template-columns:1fr;max-width:440px;margin:0 auto;gap:30px}
-    .pr-card.pop,.pr-card.pop:hover{transform:none}
-    .pr-faq{grid-template-columns:1fr;gap:24px}
-    .pr-faq-img{min-height:260px}
-  }
-  @media(max-width:520px){
-    .pr-chip{display:none}
-    .pr-toggle button{font-size:12px;padding:10px 2px}
-    .pr-faq{padding:20px}
-  }
-`;
+// Shared strings (Tailwind needs full class names)
+const cardShadow =
+  "shadow-[inset_0_2px_0_#fffaf0,inset_0_-5px_8px_-7px_rgba(186,145,61,.1),0_1px_2px_rgba(20,45,32,.05),0_4px_8px_rgba(20,45,32,.07)]";
+const cardHoverShadow =
+  "hover:shadow-[inset_0_2px_0_#fffaf0,inset_0_-5px_8px_-7px_rgba(186,145,61,.14),0_2px_4px_rgba(20,45,32,.07),0_8px_14px_rgba(20,45,32,.1)]";
+const btnShadow = "shadow-[0_5px_0_#0a3d2b,0_10px_16px_rgba(20,45,32,.25)]";
+const btnInteract =
+  "hover:-translate-y-0.5 hover:shadow-[0_7px_0_#0a3d2b,0_14px_20px_rgba(20,45,32,.3)] active:translate-y-0.5 active:shadow-[0_1px_0_#0a3d2b,0_3px_6px_rgba(20,45,32,.2)]";
 
 export default function PricesPage() {
   const lang: Lang = useStored("lang") === "ar" ? "ar" : "en";
   const t = text[lang];
+  const rtl = lang === "ar";
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(0);
   const [imgFailed, setImgFailed] = useState(false);
-  const gridRef = useReveal<HTMLDivElement>();
-  const faqRef = useReveal<HTMLElement>();
 
   const period = periods[idx];
   const label = t.labels[idx];
@@ -242,93 +166,245 @@ export default function PricesPage() {
 
   return (
     <>
-      <main className="pr" dir={lang === "ar" ? "rtl" : "ltr"}>
-        <style dangerouslySetInnerHTML={{ __html: css }} />
+      <main
+        dir={rtl ? "rtl" : "ltr"}
+        className="-mt-[72px] bg-[#fdf8ef] text-[#1a2b22] max-[1000px]:-mt-[84px]"
+      >
+        {/* ===== Hero =====
+            Same box as the Features hero: pt-[132px] (72px navbar overlap + 60px gap), pb-11,
+            and the same minimum height (132 + the 320-420px orbit stage + 44). */}
+        <header className="relative isolate flex min-h-[calc(176px+clamp(320px,30vw,420px))] items-center justify-center overflow-hidden px-5 pt-[132px] pb-11 text-center max-[1000px]:min-h-0 max-[1000px]:pt-36">
+          {/* background image (mirrored in RTL) */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-[#fdf8ef] bg-[url('/hero/back.png')] bg-cover bg-center bg-no-repeat rtl:-scale-x-100"
+          />
 
-        <header className="pr-hero">
-          <div className="pr-hero-in">
-            <span className="pr-badge"><Sparkles strokeWidth={2.4} aria-hidden="true" /> {t.badge}</span>
-            <h1>{t.title} <em>{t.highlight}</em> {t.tail}</h1>
-            <p>{t.sub}</p>
+          <div className="w-full max-w-[700px]">
+            <Reveal
+              as="span"
+              className="inline-flex items-center gap-2 rounded-full border border-white bg-gradient-to-b from-white to-[#f6f6f4] px-4 py-2 text-[13px] font-bold text-[#0b3d2e] shadow-[inset_0_2px_0_#fff,inset_0_-2px_3px_rgba(20,45,32,.08),0_3px_0_#e4e1d8,0_6px_0_rgba(186,145,61,.28),0_14px_22px_rgba(20,45,32,.18)]"
+            >
+              <Sparkles className="size-[15px] text-[#ba913d]" strokeWidth={2.4} aria-hidden="true" /> {t.badge}
+            </Reveal>
 
-            <div className="pr-toggle" role="group" aria-label="Billing period" style={{ "--i": idx, "--n": periods.length } as CSSProperties}>
-              <span className="pr-ind" aria-hidden="true" />
+            <Reveal
+              as="h1"
+              delay={100}
+              className="mt-[18px] mb-3 text-[clamp(28px,3.4vw,44px)] leading-[1.15] font-bold tracking-[-0.035em] text-[#0b3d2e] rtl:leading-[1.4] rtl:tracking-normal"
+            >
+              {t.title}{" "}
+              <em className="relative inline-block text-[#ba913d] not-italic after:absolute after:right-0 after:-bottom-1.5 after:left-3 after:h-[7px] after:-rotate-1 after:rounded-[50%] after:border-t-[3px] after:border-[#ba913d] after:content-['']">
+                {t.highlight}
+              </em>{" "}
+              {t.tail}
+            </Reveal>
+
+            <Reveal as="p" delay={200} className="mx-auto max-w-[520px] text-[clamp(14px,1.3vw,16px)] leading-[1.6] text-[#1a2b22]">
+              {t.sub}
+            </Reveal>
+
+            {/* Billing filters */}
+            <Reveal
+              delay={300}
+              role="group"
+              aria-label="Billing period"
+              className="relative mx-auto mt-[26px] grid w-[min(100%,520px)] grid-cols-4 rounded-full border border-[#c9a24d]/60 bg-gradient-to-b from-[#fdf8ec] to-[#fcf6e8] p-[5px] shadow-[inset_0_2px_0_#fffaf0,inset_0_-5px_8px_-7px_rgba(186,145,61,.1),0_1px_2px_rgba(20,45,32,.05),0_4px_8px_rgba(20,45,32,.07)]"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-[5px] start-[5px] w-[calc((100%-10px)/4)] rounded-full bg-[#0f5a40] shadow-[0_3px_0_#0a3d2b,0_6px_10px_rgba(20,45,32,.25)] transition-transform duration-500 ease-[cubic-bezier(.34,1.3,.64,1)]"
+                style={{ transform: `translateX(${idx * 100 * (rtl ? -1 : 1)}%)` }}
+              />
               {periods.map((p, i) => (
-                <button key={p.id} type="button" aria-pressed={idx === i} onClick={() => setIdx(i)}>
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={idx === i}
+                  onClick={() => setIdx(i)}
+                  className={`relative z-[1] inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-1.5 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-300 max-[520px]:px-0.5 max-[520px]:text-xs ${
+                    idx === i ? "text-white" : "text-[#1a2b22] hover:text-[#0f5a40]"
+                  }`}
+                >
                   {t.labels[i]}
-                  {p.off > 0 && <span className="pr-chip">-{Math.round(p.off * 100)}%</span>}
+                  {p.off > 0 && (
+                    <span className="rounded-full bg-[#d4ebdd] px-[7px] py-px text-[10.5px] font-bold text-[#0b3d2e] max-[520px]:hidden">
+                      -{Math.round(p.off * 100)}%
+                    </span>
+                  )}
                 </button>
               ))}
-            </div>
-            <p className="pr-saveline" key={period.id} aria-live="polite">{t.saveLine(Math.round(period.off * 100), label)}</p>
+            </Reveal>
+
+            <Reveal as="p" delay={400} aria-live="polite" className="mt-3.5 min-h-[22px] text-[13px] font-semibold text-[#0b3d2e]">
+              {t.saveLine(Math.round(period.off * 100), label)}
+            </Reveal>
           </div>
         </header>
 
-        <div className="pr-wrap">
-          <div ref={gridRef} className="pr-grid">
+        {/* ===== Plans + FAQ ===== */}
+        <div className="w-full bg-[#fdf8ef] px-[max(20px,calc((100%_-_1100px)_/_2))] pt-7">
+          <div className="grid grid-cols-3 items-stretch gap-[22px] pb-12 max-[1000px]:mx-auto max-[1000px]:max-w-[440px] max-[1000px]:grid-cols-1 max-[1000px]:gap-[30px]">
             {t.plans.map((plan, i) => {
               const price = monthly(plan);
               const pop = plan.id === POPULAR;
               return (
-                <article key={plan.id} className={`pr-card${pop ? " pop" : ""}`} style={{ "--d": `${i * 0.12}s` } as CSSProperties}>
-                  {pop && <span className="pr-flag">{t.popular}</span>}
-                  <h2>{plan.name}</h2>
-                  <p>{plan.desc}</p>
-
-                  <div className="pr-price">
-                    {price === null ? (
-                      <b>{t.custom}</b>
-                    ) : (
-                      <>
-                        <b key={`${plan.id}-${period.id}`}>{price}</b>
-                        <span>{t.currency} {t.per}</span>
-                        {period.off > 0 && <span className="pr-old" key={`o-${period.id}`}>{plan.price}</span>}
-                      </>
+                // wrapper = reveal, article = hover lift (kept apart so their transitions don't clash)
+                <Reveal key={plan.id} delay={i * 120} className="h-full">
+                  <article
+                    className={`relative flex h-full flex-col rounded-[20px] border px-6 py-7 transition-[transform,box-shadow] duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)] ${
+                      pop
+                        ? "border-[#d8b25a]/75 bg-gradient-to-b from-[#0a6a50] via-[#0f5a40] via-[45%] to-[#0b3d2e] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.1),inset_0_2px_0_rgba(255,255,255,.18),inset_0_-6px_10px_-8px_rgba(0,0,0,.2),0_2px_4px_rgba(20,45,32,.1),0_8px_16px_rgba(20,45,32,.16)] min-[1001px]:-translate-y-2.5 min-[1001px]:hover:-translate-y-4"
+                        : `border-[#c9a24d]/60 bg-gradient-to-b from-[#fdf8ec] to-[#fcf6e8] hover:-translate-y-1.5 ${cardShadow} ${cardHoverShadow}`
+                    }`}
+                  >
+                    {pop && (
+                      <span className="absolute -top-3.5 start-1/2 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#fff3d3] to-[#f1dba6] px-3.5 py-[5px] text-[11.5px] font-bold whitespace-nowrap text-[#0b3d2e] shadow-[0_3px_0_rgba(186,145,61,.5),0_8px_14px_rgba(20,45,32,.2)] rtl:translate-x-1/2">
+                        {t.popular}
+                      </span>
                     )}
-                  </div>
-                  <p className="pr-bill" key={`b-${period.id}`}>{price === null ? "" : t.bill(price * period.months, period.months)}</p>
 
-                  <ul className="pr-list">
-                    {plan.features.map((f, k) => (
-                      <li key={f} style={{ "--k": k } as CSSProperties}><Check strokeWidth={2.6} />{f}</li>
-                    ))}
-                  </ul>
+                    <h2 className={`mb-1 text-[1.15rem] font-bold ${pop ? "text-white" : "text-[#0b3d2e]"}`}>{plan.name}</h2>
+                    <p className={`text-sm leading-[1.6] ${pop ? "text-white/80" : "text-[#5b6b62]"}`}>{plan.desc}</p>
 
-                  <Link className="pr-btn" href="/contact">
-                    {price === null ? t.sales : t.start} <ArrowRight />
-                  </Link>
-                </article>
+                    <div className={`mt-[18px] mb-0.5 flex flex-wrap items-baseline gap-1.5 ${pop ? "text-white" : "text-[#0b3d2e]"}`}>
+                      {price === null ? (
+                        <b className="inline-block text-[2.2rem] leading-none font-bold tracking-[-0.03em]">{t.custom}</b>
+                      ) : (
+                        <>
+                          {/* key = remount on period change, so the number pops in again */}
+                          <Reveal
+                            as="b"
+                            key={`${plan.id}-${period.id}`}
+                            from="translate-y-2.5 scale-95"
+                            duration="duration-500"
+                            className="inline-block text-[2.2rem] leading-none font-bold tracking-[-0.03em]"
+                          >
+                            {price}
+                          </Reveal>
+                          <span className="text-[13px] font-semibold opacity-75">{t.currency} {t.per}</span>
+                          {period.off > 0 && (
+                            <Reveal
+                              as="span"
+                              key={`o-${period.id}`}
+                              from="translate-y-2.5 scale-95"
+                              duration="duration-500"
+                              className="text-[13px] font-semibold line-through !opacity-50"
+                            >
+                              {plan.price}
+                            </Reveal>
+                          )}
+                        </>
+                      )}
+                    </div>
+                    <Reveal
+                      as="p"
+                      key={`b-${period.id}`}
+                      from="translate-y-2.5 scale-95"
+                      duration="duration-500"
+                      className={`min-h-5 text-[12.5px] leading-[1.6] ${pop ? "text-white/80" : "text-[#5b6b62]"}`}
+                    >
+                      {price === null ? "" : t.bill(price * period.months, period.months)}
+                    </Reveal>
+
+                    <ul className={`mt-[18px] mb-[22px] flex-1 list-none border-t pt-[18px] text-[13.5px] leading-normal ${pop ? "border-white/20" : "border-[#f3ead8]"}`}>
+                      {plan.features.map((f, k) => (
+                        <Reveal as="li" key={f} delay={i * 120 + 300 + k * 60} duration="duration-[600ms]" className="mb-[9px] flex gap-[9px]">
+                          <Check className="mt-0.5 size-4 flex-none text-[#ba913d]" strokeWidth={2.6} />
+                          {f}
+                        </Reveal>
+                      ))}
+                    </ul>
+
+                    <Link
+                      href="/contact"
+                      className={`group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-[11px] text-[13px] font-bold no-underline transition-all duration-200 ${btnShadow} ${btnInteract} ${
+                        pop ? "bg-gradient-to-b from-[#fff3d3] to-[#f1dba6] text-[#0b3d2e]" : "bg-[#0f5a40] text-white"
+                      }`}
+                    >
+                      {price === null ? t.sales : t.start}
+                      <ArrowRight className="size-[15px] transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
+                    </Link>
+                  </article>
+                </Reveal>
               );
             })}
           </div>
 
-          <section ref={faqRef} className="pr-faq pr-reveal" aria-label={t.faqTitle}>
-            <div className="pr-faq-img">
-              {!imgFailed && <img src={FAQ_IMG} alt="Zakhira support team member" loading="lazy" onError={() => setImgFailed(true)} />}
+          {/* ===== FAQ ===== */}
+          <Reveal
+            as="section"
+            from="translate-y-[34px]"
+            duration="duration-[900ms]"
+            aria-label={t.faqTitle}
+            className={`mx-auto mt-8 grid max-w-[1100px] grid-cols-[5fr_6fr] items-center gap-9 rounded-[22px] border border-[#c9a24d]/60 bg-gradient-to-b from-[#fdf8ec] to-[#fcf6e8] p-7 max-[1000px]:grid-cols-1 max-[1000px]:gap-6 max-[520px]:p-5 ${cardShadow}`}
+          >
+            <div className="relative min-h-[340px] self-stretch overflow-hidden rounded-[18px] border border-[#ba913d]/55 bg-gradient-to-br from-[#0f5a40] to-[#0b3d2e] shadow-[inset_0_0_0_1px_rgba(255,255,255,.25),0_8px_16px_rgba(20,45,32,.14)] max-[1000px]:min-h-[260px]">
+              {!imgFailed && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={FAQ_IMG}
+                  alt="Zakhira support team member"
+                  loading="lazy"
+                  onError={() => setImgFailed(true)}
+                  className="absolute inset-0 size-full object-cover object-[center_25%]"
+                />
+              )}
               {imgFailed && (
-                <div className="pr-fallback">
-                  <HelpCircle strokeWidth={1.6} aria-hidden="true" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3.5 p-6 text-center text-[15px] font-semibold text-white">
+                  <HelpCircle className="size-[68px] text-[#ba913d]" strokeWidth={1.6} aria-hidden="true" />
                   <span>{t.imgFallback}</span>
                 </div>
               )}
             </div>
 
             <div>
-              <h2>{t.faqTitle}</h2>
-              <p className="pr-faq-sub">{t.faqSub}</p>
-              {t.faqs.map(([q, a], i) => (
-                <div key={q} className={`pr-q${open === i ? " open" : ""}`}>
-                  <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
-                    <span>{q}</span>
-                    <i><Plus strokeWidth={2.4} /></i>
-                  </button>
-                  <div className="pr-a"><div><p>{a}</p></div></div>
-                </div>
-              ))}
-            </div>
-          </section>
+              <h2 className="mb-1.5 border-s-4 border-[#ba913d] ps-3 text-start text-[1.3rem] leading-[1.3] font-bold text-[#0b3d2e]">
+                {t.faqTitle}
+              </h2>
+              <p className="mb-3 text-start text-sm leading-[1.6] text-[#5b6b62]">{t.faqSub}</p>
 
-          <div className="pr-bottom" />
+              {t.faqs.map(([q, a], i) => {
+                const isOpen = open === i;
+                return (
+                  <div key={q} className="border-b border-[#f3ead8] last:border-b-0">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpen(isOpen ? -1 : i)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-3.5 py-3.5 text-start text-[14.5px] font-semibold text-[#0b3d2e] transition-colors duration-[250ms] hover:text-[#1f6b45]"
+                    >
+                      <span>{q}</span>
+                      <i
+                        className={`grid size-7 flex-none place-items-center rounded-full transition-all duration-[400ms] ease-[cubic-bezier(.34,1.3,.64,1)] ${
+                          isOpen ? "rotate-[135deg] bg-[#0f5a40] text-white" : "bg-[#f3ead8] text-[#0f5a40]"
+                        }`}
+                      >
+                        <Plus className="size-[15px]" strokeWidth={2.4} />
+                      </i>
+                    </button>
+                    <div
+                      className={`grid transition-[grid-template-rows] duration-[450ms] ease-[cubic-bezier(.2,.8,.2,1)] ${
+                        isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <p
+                          className={`pb-3.5 text-[13.5px] leading-[1.6] text-[#5b6b62] transition-all delay-100 duration-[350ms] ${
+                            isOpen ? "translate-y-0 opacity-100" : "-translate-y-1.5 opacity-0"
+                          }`}
+                        >
+                          {a}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Reveal>
+
+          <div className="h-12" />
         </div>
       </main>
       <CtaSection />

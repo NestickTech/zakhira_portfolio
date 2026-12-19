@@ -100,7 +100,7 @@ const text = {
 };
 
 const css = `
-  .mb{content-visibility:auto;contain-intrinsic-size:auto 720px;overflow-x:clip;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary};padding:28px 0 48px}
+  .mb{content-visibility:auto;contain-intrinsic-size:auto 720px;overflow-x:clip;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary};padding:70px 0 48px}
   .mb *{box-sizing:border-box}
   .mb-in{max-width:1240px;margin:0 auto;padding:0 max(20px,3vw)}
   .mb-top{max-width:680px;margin:0 auto 10px;text-align:center}
@@ -207,7 +207,7 @@ const css = `
   @media(prefers-reduced-motion:reduce){.mb *,.mb *::before,.mb *::after{animation:none!important;transition:none!important}}
 
   @media(max-width:960px){
-    .mb{padding:28px 0 44px}
+    .mb{padding:70px 0 44px}
     .mb-top{margin-bottom:12px}
     .mb-grid{grid-template-columns:1fr;justify-content:stretch;gap:24px}
     .mb-list{padding-top:0}

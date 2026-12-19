@@ -92,9 +92,19 @@ export default function Footer() {
         ))}
         <div className="ls-cols">
           <div className="ls-brand">
-            <span className="ls-icon ls-logo">
-              <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true">
-                <path d="M28 27h43L30 73h43" fill="none" stroke={c.gold} strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+            <span
+              className="inline-flex size-[76px] items-center justify-center bg-transparent text-gold drop-shadow-[0_7px_0_rgba(186,145,61,.35)]"
+              aria-hidden="true"
+            >
+              <svg width="68" height="68" viewBox="0 0 100 100">
+                <path
+                  d="M28 27h43L30 73h43"
+                  fill="none"
+                  stroke={c.gold}
+                  strokeWidth="13"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </span>
             <h2>{L("Zakhira", "ذخيرة")}</h2>

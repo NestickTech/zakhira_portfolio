@@ -71,7 +71,7 @@ const text = {
 };
 
 const css = `
-  .ai{content-visibility:auto;contain-intrinsic-size:auto 720px;overflow-x:clip;background:radial-gradient(circle at 50% 65%,${c.white} 0,${c.cream} 70%);color:${c.ink};font-family:${theme.typography.primary};padding:36px 0 52px}
+  .ai{content-visibility:auto;contain-intrinsic-size:auto 720px;overflow-x:clip;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary};padding:70px 0 52px}
   .ai *{box-sizing:border-box}
   .ai-in{max-width:1240px;margin:0 auto;padding:0 max(20px,3vw)}
   .ai-top{max-width:700px;margin:0 auto 24px;text-align:center}
@@ -215,7 +215,7 @@ const css = `
   @media(prefers-reduced-motion:reduce){.ai *,.ai *::before,.ai *::after{animation:none!important;transition:none!important}}
 
   @media(max-width:960px){
-    .ai{padding:28px 0 44px}
+    .ai{padding:70px 0 44px}
     .ai-top{margin-bottom:20px}
     .ai-grid{grid-template-columns:1fr;justify-content:stretch;gap:24px}
   }

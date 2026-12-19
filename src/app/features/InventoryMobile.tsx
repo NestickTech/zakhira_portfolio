@@ -70,7 +70,7 @@ const text = {
 };
 
 const css = `
-  .im{content-visibility:auto;contain-intrinsic-size:auto 720px;overflow-x:clip;background:radial-gradient(circle at 70% 60%,${c.white} 0,${c.cream} 70%);color:${c.ink};font-family:${theme.typography.primary};padding:48px 0 60px}
+  .im{content-visibility:auto;contain-intrinsic-size:auto 720px;overflow-x:clip;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary};padding:70px 0 60px}
   .im *{box-sizing:border-box}
   .im-in{max-width:1320px;margin:0 auto;padding:0 max(20px,3vw)}
 
@@ -188,7 +188,7 @@ const css = `
     .im .im-intro>*,.im .im-sl{opacity:1;translate:none!important}
   }
   @media(max-width:960px){
-    .im{padding:32px 0 44px}
+    .im{padding:70px 0 44px}
     .im-grid{grid-template-columns:1fr;gap:28px}
     .im-left{gap:26px;padding-inline-start:0}
     .im-top{text-align:center}

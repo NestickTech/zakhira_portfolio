@@ -60,8 +60,8 @@ export default function AccessSection() {
 
   return (
     <section ref={ref} className="za" dir={lang === "ar" ? "rtl" : "ltr"} aria-labelledby="za-heading">
-      <style jsx global>{`
-        .za{overflow:hidden;padding:36px 5vw 48px;background:radial-gradient(circle at 60% 35%,${c.white},${c.cream} 75%);color:${c.ink};font-family:${theme.typography.primary}}
+      <style dangerouslySetInnerHTML={{ __html: `
+        .za{overflow:hidden;padding:70px 5vw 48px;background:radial-gradient(circle at 60% 35%,${c.white},${c.cream} 75%);color:${c.ink};font-family:${theme.typography.primary}}
         .za-card{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:32px;max-width:1200px;margin:0 auto;padding:32px;border:1px solid ${c.creamDeep};border-radius:28px;background:${c.white};box-shadow:${e.surface}}
         .za-copy{text-align:start}
         .za h2{margin:0 0 10px;color:${c.forestDeep};font-size:1.75rem;font-weight:${theme.typography.displayWeight};line-height:1.2}
@@ -85,7 +85,7 @@ export default function AccessSection() {
         @media(min-width:640px){.za h2{font-size:2rem}.za-copy p{font-size:15px}}
         @media(min-width:1024px){.za h2{font-size:2.125rem}}
         @media(max-width:860px){.za-card{grid-template-columns:minmax(0,1fr);padding:20px}}
-      `}</style>
+      ` }} />
 
       <div className="za-card">
         <div className="za-copy">

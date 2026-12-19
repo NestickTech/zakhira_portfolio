@@ -55,7 +55,7 @@ const steps = [
 const ICON = 68;
 
 const css = `
-  .gg{position:relative;left:50%;width:100vw;margin-left:-50vw;content-visibility:auto;contain-intrinsic-size:auto 680px;overflow-x:clip;padding:64px 0 36px;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary}}
+  .gg{position:relative;left:50%;width:100vw;margin-left:-50vw;content-visibility:auto;contain-intrinsic-size:auto 680px;overflow-x:clip;padding:70px 0 36px;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary}}
   .gg *{box-sizing:border-box}
   .gg-in{max-width:1320px;margin:0 auto;padding:0 max(20px,3vw)}
 
@@ -103,7 +103,7 @@ const css = `
 
   /* Mobile / tablet: steps ek ke neeche ek */
   @media(max-width:900px){
-    .gg{padding:44px 0 28px}
+    .gg{padding:70px 0 28px}
     .gg-fit{height:auto!important;margin-top:20px!important}
     .gg-stage{display:grid;justify-items:center;gap:26px;width:auto!important;height:auto!important;transform:none!important}
     .gg-path{display:none}

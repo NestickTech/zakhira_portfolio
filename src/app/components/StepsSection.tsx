@@ -106,9 +106,9 @@ const art = [
 
 const css = `
   html{scroll-behavior:smooth}
-  .hw{position:relative;overflow:hidden;padding:40px 5vw;background:radial-gradient(circle at 60% 60%,${c.white} 0,${c.cream} 70%);color:${c.ink};font-family:${theme.typography.primary}}
+  .hw{position:relative;overflow:hidden;padding:70px 5vw 48px;background:radial-gradient(circle at 60% 60%,${c.white} 0,${c.cream} 70%);color:${c.ink};font-family:${theme.typography.primary}}
   .hw-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:2rem;align-items:start;max-width:1200px;margin:0 auto}
-  .hw-wrap>div{margin-top:28px}
+  .hw-wrap>div{margin-top:0}
   .hw-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid #fff;border-radius:999px;background:linear-gradient(180deg,#fff 0%,#f6f6f4 100%);box-shadow:inset 0 2px 0 #fff,inset 0 -2px 3px rgba(20,45,32,.08),0 3px 0 #e4e1d8,0 6px 0 rgba(186,145,61,.28),0 12px 18px rgba(20,45,32,.16);color:${c.forestDeep};font-size:13px;font-weight:${theme.typography.displayWeight}}
   .hw h2{margin:16px 0 12px;color:${c.forestDeep};font-size:2rem;font-weight:${theme.typography.displayWeight};line-height:1.18}
   .hw h2 span{display:block}.hw h2 span+span{color:${c.gold}}
@@ -148,7 +148,7 @@ const css = `
   @keyframes hw-glow{to{filter:brightness(1.08) drop-shadow(0 0 10px ${c.green})}}
   @media(max-width:900px){.hw-wrap{grid-template-columns:1fr;gap:40px;max-width:720px}}
   @media(max-width:620px){
-    .hw{padding:36px 20px}
+    .hw{padding:70px 20px 48px}
     .hw-stage{aspect-ratio:auto;display:grid;gap:44px;container-type:normal}
     .hw-pipes{display:none}
     .hw-step{position:relative;left:auto!important;top:auto!important;width:100%;height:auto!important;gap:12px;padding:26px 16px 20px;border:1px solid ${c.mint};border-radius:20px;transform:none}

@@ -1,17 +1,13 @@
 "use client";
 
-import { useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowRight, BarChart3, Check, FileCode, FileText, MapPin, Package, QrCode, ShieldCheck, Store } from "lucide-react";
-import theme from "../lib/theme";
+import gsap from "gsap";
 import MultiBranch from "./MultiBranch";
 import AIIntegration from "./AIIntegration";
 import InventoryMobile from "./InventoryMobile";
-import CtaSection from "../components/CtaSection";
 import DemoForm from "./DemoForm";
 import GrowGlobally from "./GrowGlobally";
-
-const c = theme.colors;
-const e = theme.effects;
 
 type Lang = "en" | "ar";
 
@@ -63,199 +59,215 @@ const text = {
   },
 };
 
-const css = `
-  .ft{position:relative;isolation:isolate;width:100%;min-width:0;overflow-x:clip;margin-top:-72px;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary}}
-  .ft *{box-sizing:border-box}
-  .ft a,.ft button{cursor:pointer}
+// Shared look for the floating cards (Tailwind needs the full string, so it lives in one constant)
+const card =
+  "border border-[#c9a24d]/60 bg-gradient-to-b from-[#fdf8ec] to-[#fcf6e8] shadow-[inset_0_2px_0_#fffaf0,inset_0_-5px_8px_-7px_rgba(186,145,61,.1),0_1px_2px_rgba(20,45,32,.05),0_6px_12px_rgba(20,45,32,.1)]";
 
-  /* Hero (background me koi image nahi) */
-  .ft-hero{position:relative;overflow:hidden;display:flex;align-items:center;padding:104px 0 44px;background:radial-gradient(circle at 72% 45%,${c.white} 0,${c.cream} 62%)}
-  .ft-hero-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;width:100%;max-width:none;margin:0;padding-block:0;padding-inline-start:7rem;padding-inline-end:5rem}
+// Satellite i sits at 0 / 90 / 180 / 270deg on the orbit.
+// "sat" rotates the arm out to its position, "back" rotates the card straight again.
+const sats = [
+  { sat: "rotate-0", back: "rotate-0" },
+  { sat: "rotate-90", back: "-rotate-90" },
+  { sat: "rotate-180", back: "-rotate-180" },
+  { sat: "rotate-[270deg]", back: "-rotate-[270deg]" },
+];
 
-  /* Copy */
-  .ft-copy>*{animation:ft-rise .8s cubic-bezier(.2,.8,.2,1) both}
-  .ft-copy>h1{animation-delay:.1s}.ft-points{animation-delay:.2s}.ft-actions{animation-delay:.3s}
-  .ft-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;border-radius:999px;background:linear-gradient(180deg,#ffffff 0%,#f6f6f4 100%);border:1px solid #fff;color:${c.forestDeep};font-size:12px;font-weight:700;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 3px rgba(20,45,32,.08),0 3px 0 #e4e1d8,0 6px 0 rgba(186,145,61,.28),0 12px 18px rgba(20,45,32,.16)}
-  .ft[dir=rtl] .ft-badge{padding:5px 6px 5px 14px}
-  .ft-badge i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:${c.mint};color:${c.forestDeep}}
-  .ft-badge svg{width:13px;height:13px}
-  .ft h1{margin:20px 0 22px;color:${c.forestDeep};font-size:clamp(28px,3.4vw,44px);font-weight:750;letter-spacing:-.035em;line-height:1.15}
-  .ft h1 span{display:block}
-  .ft h1 em{position:relative;display:inline-block;color:${c.gold};font-style:normal}
-  .ft h1 em::after{position:absolute;right:0;bottom:-8px;left:14px;height:8px;border-top:3px solid ${c.gold};border-radius:50%;content:"";transform:rotate(-1deg)}
-  .ft[dir=rtl] h1{letter-spacing:0;line-height:1.35}
+/**
+ * One satellite = 3 layers, none of them share a transform with GSAP:
+ *  1. arm    (Tailwind rotate)        -> puts the card at its angle on the circle
+ *  2. anchor (Tailwind centre+counter)-> centres the card and cancels the arm's angle
+ *  3. data-ft=counter (GSAP)          -> cancels the orbit's spin so the card stays upright
+ */
+function Sat({ i, children }: { i: number; children: ReactNode }) {
+  return (
+    <div className={`absolute inset-0 ${sats[i].sat}`}>
+      <div
+        className={`absolute top-0 left-1/2 w-max -translate-x-1/2 -translate-y-1/2 ${sats[i].back} max-[560px]:scale-[.72]`}
+      >
+        <div data-ft="counter">{children}</div>
+      </div>
+    </div>
+  );
+}
 
-  .ft-points{display:flex;flex-wrap:wrap;gap:14px 0}
-  .ft-point{display:flex;align-items:center;gap:10px;padding-inline:20px;border-inline-start:1px solid rgba(201,162,77,.45);color:${c.forestDeep};font-size:13px;font-weight:650;line-height:1.35}
-  .ft-point:first-child{padding-inline-start:0;border-inline-start:0}
-  .ft-point svg{flex:none;width:26px;height:26px;color:${c.forest};stroke-width:1.7}
-  .ft-point span{display:block}
+function Status({ children }: { children: ReactNode }) {
+  return (
+    <span className="mt-[3px] inline-flex items-center gap-[5px] rounded-full bg-[#d4ebdd] py-0.5 ps-[3px] pe-2 text-[9.5px] font-bold text-[#0b3d2e]">
+      <i className="grid size-3 place-items-center rounded-full bg-[#0f5a40] text-white">
+        <Check className="size-[7px]" strokeWidth={3.4} aria-hidden="true" />
+      </i>
+      {children}
+    </span>
+  );
+}
 
-  .ft-actions{margin-top:26px}
-  .ft-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border-radius:999px;background:${c.forest};box-shadow:${e.button};color:${c.white};font:700 13px ${theme.typography.primary};text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
-  .ft-btn:hover{transform:translateY(-2px);box-shadow:${e.buttonHover}}
-  .ft-btn:active{transform:translateY(2px);box-shadow:${e.buttonPressed}}
-  .ft-btn svg{width:15px;height:15px;transition:transform .2s ease}
-  .ft-btn:hover svg{transform:translateX(4px)}
-  .ft[dir=rtl] .ft-btn svg{transform:scaleX(-1)}
-  .ft[dir=rtl] .ft-btn:hover svg{transform:scaleX(-1) translateX(4px)}
-
-  /* Visual: laptop beech me, 4 badges ek circle me laptop ke gird ghoomte hain */
-  .ft-visual{animation:ft-appear 1s .25s cubic-bezier(.2,.8,.2,1) both;padding-inline:50px}
-  .ft-stage{position:relative;width:clamp(320px,30vw,420px);aspect-ratio:1/1;margin:0}
-  .ft-track{position:absolute;inset:4%;border:1.5px solid rgba(201,162,77,.35);border-radius:50%}
-  .ft-laptop{position:absolute;top:50%;left:50%;width:54%;height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 24px rgba(20,45,32,.2))}
-
-  .ft-orbit{position:absolute;inset:4%;animation:ft-orbit ${ORBIT_SECONDS}s linear infinite}
-  .ft-sat{position:absolute;inset:0;transform:rotate(var(--a))}
-  .ft-sat>div{position:absolute;top:0;left:50%;width:max-content;transform:translate(-50%,-50%) rotate(calc(var(--a) * -1)) scale(var(--k,1));animation:ft-counter ${ORBIT_SECONDS}s linear infinite}
-  .ft-stage:hover .ft-orbit,.ft-stage:hover .ft-sat>div{animation-play-state:paused}
-
-  .ft-card{border:1px solid rgba(201,162,77,.6);background:linear-gradient(180deg,#fdf8ec 0%,#fcf6e8 100%);box-shadow:inset 0 2px 0 #fffaf0,inset 0 -5px 8px -7px rgba(186,145,61,.1),0 1px 2px rgba(20,45,32,.05),0 6px 12px rgba(20,45,32,.1)}
-
-  .ft-saudi{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;color:${c.forestDeep};font-size:11px;font-weight:750;white-space:nowrap}
-  .ft-saudi svg{width:13px;height:13px;color:${c.gold}}
-
-  .ft-chip{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px}
-  .ft-chip>i{display:grid;flex:none;place-items:center;width:28px;height:28px;border-radius:9px;background:${c.forest};color:${c.white}}
-  .ft-chip>i svg{width:15px;height:15px}
-  .ft-chip b{display:block;color:${c.forestDeep};font-size:11.5px;font-weight:750;line-height:1.25;white-space:nowrap}
-  .ft-chip small{display:block;color:${c.ink};font-size:10.5px;font-weight:600}
-  .ft-status{display:inline-flex;align-items:center;gap:5px;margin-top:3px;padding:2px 8px 2px 3px;border-radius:999px;background:${c.mint};color:${c.forestDeep};font-size:9.5px;font-weight:700}
-  .ft[dir=rtl] .ft-status{padding:2px 3px 2px 8px}
-  .ft-status i{display:grid;place-items:center;width:12px;height:12px;border-radius:50%;background:${c.forest};color:${c.white}}
-  .ft-status svg{width:7px;height:7px;stroke-width:3.4}
-
-  .ft-invoice{width:136px;padding:8px 9px 9px;border-radius:12px}
-  .ft-inv-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
-  .ft-brand{display:inline-flex;align-items:center;gap:4px;color:${c.forestDeep};font-size:10px;font-weight:750}
-  .ft-brand i{display:grid;place-items:center;width:14px;height:14px;border-radius:4px;background:${c.forest};color:${c.gold};font-size:9px;font-style:normal;font-weight:800}
-  .ft-inv-head small{color:${c.muted};font-size:8px;font-weight:600}
-  .ft-inv-title{display:block;margin:5px 0 4px;color:${c.forestDeep};font-size:11px;font-weight:750}
-  .ft-inv-body{display:flex;align-items:center;justify-content:space-between;gap:6px}
-  .ft-inv-body ul{margin:0;padding:0;list-style:none;color:${c.ink};font-size:8.5px;font-weight:600;line-height:1.5;white-space:nowrap}
-  .ft-inv-body li span{color:${c.muted};font-weight:500}
-  .ft-inv-body>svg{flex:none;width:30px;height:30px;color:${c.forestDeep};stroke-width:1.4}
-  .ft-inv-ok{display:flex;align-items:center;gap:5px;margin-top:6px;padding:4px 7px;border-radius:8px;background:${c.mint};color:${c.forestDeep};font-size:9px;font-weight:700}
-  .ft-inv-ok i{display:grid;flex:none;place-items:center;width:12px;height:12px;border-radius:50%;background:${c.forest};color:${c.white}}
-  .ft-inv-ok svg{width:7px;height:7px;stroke-width:3.4}
-  .ft-inv-xml{display:flex;align-items:center;gap:6px;margin-top:4px;padding:4px 7px;border-radius:8px;background:rgba(201,162,77,.14);color:${c.forestDeep};font-size:9px;font-weight:700}
-  .ft-inv-xml svg{width:12px;height:12px;color:${c.forest}}
-  .ft-inv-xml small{display:block;color:${c.muted};font-size:7.5px;font-weight:500}
-
-  @keyframes ft-rise{from{opacity:0;transform:translateY(26px)}}
-  @keyframes ft-appear{from{opacity:0;transform:translateX(44px)}}
-  @keyframes ft-orbit{to{transform:rotate(360deg)}}
-  @keyframes ft-counter{
-    from{transform:translate(-50%,-50%) rotate(calc(var(--a) * -1)) scale(var(--k,1))}
-    to{transform:translate(-50%,-50%) rotate(calc(var(--a) * -1 - 360deg)) scale(var(--k,1))}
-  }
-  .ft[dir=rtl] .ft-visual{animation-name:ft-appear-rtl}
-  @keyframes ft-appear-rtl{from{opacity:0;transform:translateX(-44px)}}
-  @media(prefers-reduced-motion:reduce){.ft *{animation:none!important;transition:none!important}}
-
-  @media(max-width:1000px){
-    .ft{margin-top:-84px}
-    .ft-hero{padding-top:100px}
-    .ft-hero-in{grid-template-columns:1fr;gap:28px;padding-inline:1.25rem}
-    .ft-visual{padding-inline:0;justify-self:center;width:100%}
-    .ft-stage{width:min(100%,400px);margin:0 auto}
-  }
-  @media(max-width:560px){
-    .ft-point{padding-inline:12px;font-size:12.5px}
-    .ft-point svg{width:24px;height:24px}
-    .ft-sat{--k:.72}
-  }
-`;
+function Chip({ icon, title, sub, status }: { icon: ReactNode; title: string; sub: string; status: string }) {
+  return (
+    <div className={`flex items-center gap-2 rounded-xl px-2.5 py-[7px] ${card}`}>
+      <i className="grid size-7 flex-none place-items-center rounded-[9px] bg-[#0f5a40] text-white [&_svg]:size-[15px]">
+        {icon}
+      </i>
+      <div>
+        <b className="block text-[11.5px] leading-[1.25] font-bold whitespace-nowrap text-[#0b3d2e]">{title}</b>
+        <small className="block text-[10.5px] font-semibold text-[#1a2b22]">{sub}</small>
+        <Status>{status}</Status>
+      </div>
+    </div>
+  );
+}
 
 export default function FeaturesPage() {
   const lang: Lang = useStored("lang") === "ar" ? "ar" : "en";
   const t = text[lang];
+  const ref = useRef<HTMLElement>(null);
+  const orbitTl = useRef<gsap.core.Timeline | null>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const dir = lang === "ar" ? -1 : 1;
+
+    const ctx = gsap.context(() => {
+      // Entrance
+      gsap.from("[data-ft=copy] > *", { opacity: 0, y: 26, duration: 0.8, stagger: 0.1, ease: "power3.out" });
+      gsap.from("[data-ft=visual]", { opacity: 0, x: 44 * dir, duration: 1, delay: 0.25, ease: "power3.out" });
+
+      // Orbit: ring spins one way, every card spins the other way, so cards stay upright
+      const tl = gsap.timeline({ repeat: -1, defaults: { ease: "none", duration: ORBIT_SECONDS } });
+      tl.to("[data-ft=orbit]", { rotation: 360 }, 0).to("[data-ft=counter]", { rotation: -360 }, 0);
+      orbitTl.current = tl;
+    }, ref);
+
+    return () => {
+      orbitTl.current = null;
+      ctx.revert();
+    };
+  }, [lang]);
+
+  // Hover = ease the orbit to a stop, leave = ease back to full speed
+  const setSpeed = (scale: number) => {
+    if (orbitTl.current) gsap.to(orbitTl.current, { timeScale: scale, duration: 0.5, overwrite: true });
+  };
 
   return (
-    <main className="ft" dir={lang === "ar" ? "rtl" : "ltr"}>
-      <style dangerouslySetInnerHTML={{ __html: css }} />
-
+    <main
+      ref={ref}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      className="relative isolate -mt-[72px] w-full min-w-0 overflow-x-clip bg-[#fdf8ef] text-[#1a2b22] max-[1000px]:-mt-[84px]"
+    >
       {/* ===== Hero ===== */}
-      <header className="ft-hero">
-        <div className="ft-hero-in">
-          <div className="ft-copy">
-            <span className="ft-badge"><i><BarChart3 strokeWidth={2.4} aria-hidden="true" /></i>{t.badge}</span>
-            <h1>
-              {t.lines.map((l) => <span key={l}>{l}</span>)}
-              <span><em>{t.gold}</em></span>
+      <header className="relative flex items-center overflow-hidden bg-[#fdf8ef] pt-[132px] pb-11 max-[1000px]:pt-36">
+        <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-6 ps-28 pe-20 max-[1000px]:grid-cols-1 max-[1000px]:gap-7 max-[1000px]:px-5">
+          {/* Copy */}
+          <div data-ft="copy">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white bg-gradient-to-b from-white to-[#f6f6f4] py-[5px] ps-1.5 pe-3.5 text-xs font-bold text-[#0b3d2e] shadow-[inset_0_2px_0_#fff,inset_0_-2px_3px_rgba(20,45,32,.08),0_3px_0_#e4e1d8,0_6px_0_rgba(186,145,61,.28),0_12px_18px_rgba(20,45,32,.16)]">
+              <i className="grid size-6 place-items-center rounded-full bg-[#d4ebdd] text-[#0b3d2e]">
+                <BarChart3 className="size-[13px]" strokeWidth={2.4} aria-hidden="true" />
+              </i>
+              {t.badge}
+            </span>
+
+            <h1 className="mt-5 mb-[22px] text-[clamp(28px,3.4vw,44px)] leading-[1.15] font-bold tracking-[-0.035em] text-[#0b3d2e] rtl:leading-[1.35] rtl:tracking-normal">
+              {t.lines.map((l) => (
+                <span key={l} className="block">{l}</span>
+              ))}
+              <span className="block">
+                <em className="relative inline-block text-[#ba913d] not-italic after:absolute after:right-0 after:-bottom-2 after:left-3.5 after:h-2 after:-rotate-1 after:rounded-[50%] after:border-t-[3px] after:border-[#ba913d] after:content-['']">
+                  {t.gold}
+                </em>
+              </span>
             </h1>
 
-            <div className="ft-points">
+            <div className="flex flex-wrap gap-y-3.5">
               {t.points.map(([a, b], i) => {
                 const Icon = pointIcons[i];
                 return (
-                  <div className="ft-point" key={a}>
-                    <Icon aria-hidden="true" />
-                    <span>{a}<br />{b}</span>
+                  <div
+                    key={a}
+                    className="flex items-center gap-2.5 border-s border-[#c9a24d]/45 px-5 text-[13px] leading-[1.35] font-semibold text-[#0b3d2e] first:border-s-0 first:ps-0 max-[560px]:px-3 max-[560px]:text-[12.5px]"
+                  >
+                    <Icon className="size-[26px] flex-none text-[#0f5a40] max-[560px]:size-6" strokeWidth={1.7} aria-hidden="true" />
+                    <span className="block">{a}<br />{b}</span>
                   </div>
                 );
               })}
             </div>
 
-            <div className="ft-actions">
-              <a className="ft-btn" href="#features">{t.explore} <ArrowRight /></a>
+            <div className="mt-[26px]">
+              <a
+                href="#features"
+                className="group inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0f5a40] px-[22px] text-[13px] font-bold text-white no-underline shadow-[0_5px_0_#0a3d2b,0_10px_16px_rgba(20,45,32,.25)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_7px_0_#0a3d2b,0_14px_20px_rgba(20,45,32,.3)] active:translate-y-0.5 active:shadow-[0_1px_0_#0a3d2b,0_3px_6px_rgba(20,45,32,.2)]"
+              >
+                {t.explore}
+                <ArrowRight className="size-[15px] transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
+              </a>
             </div>
           </div>
 
-          <div className="ft-visual">
-            <div className="ft-stage">
-              <span className="ft-track" aria-hidden="true" />
-              <img className="ft-laptop" src={DASH_IMG} alt="Zakhira dashboard" />
+          {/* Visual */}
+          <div data-ft="visual" className="px-[50px] max-[1000px]:w-full max-[1000px]:justify-self-center max-[1000px]:px-0">
+            <div
+              className="relative aspect-square w-[clamp(320px,30vw,420px)] max-[1000px]:mx-auto max-[1000px]:w-[min(100%,400px)]"
+              onMouseEnter={() => setSpeed(0)}
+              onMouseLeave={() => setSpeed(1)}
+            >
+              <span className="absolute inset-[4%] rounded-full border-[1.5px] border-[#c9a24d]/35" aria-hidden="true" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={DASH_IMG}
+                alt="Zakhira dashboard"
+                className="absolute top-1/2 left-1/2 h-auto w-[54%] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_18px_24px_rgba(20,45,32,.2)]"
+              />
 
-              <div className="ft-orbit">
+              <div data-ft="orbit" className="absolute inset-[4%]">
                 {/* Tax invoice - top */}
-                <div className="ft-sat" style={{ "--a": "0deg" } as CSSProperties}>
-                  <div className="ft-invoice ft-card">
-                    <div className="ft-inv-head">
-                      <span className="ft-brand"><i>Z</i>Zakhira</span>
-                      <small>{t.invTag}</small>
+                <Sat i={0}>
+                  <div className={`w-[136px] rounded-xl px-[9px] pt-2 pb-[9px] ${card}`}>
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0b3d2e]">
+                        <i className="grid size-3.5 place-items-center rounded bg-[#0f5a40] text-[9px] font-extrabold text-[#ba913d] not-italic">Z</i>
+                        Zakhira
+                      </span>
+                      <small className="text-[8px] font-semibold text-[#5b6b62]">{t.invTag}</small>
                     </div>
-                    <b className="ft-inv-title">{t.invTitle}</b>
-                    <div className="ft-inv-body">
-                      <ul>
-                        {t.invRows.map(([k, v]) => <li key={k}><span>{k}</span> <bdi>{v}</bdi></li>)}
+                    <b className="mt-[5px] mb-1 block text-[11px] font-bold text-[#0b3d2e]">{t.invTitle}</b>
+                    <div className="flex items-center justify-between gap-1.5">
+                      <ul className="m-0 list-none p-0 text-[8.5px] leading-[1.5] font-semibold whitespace-nowrap text-[#1a2b22]">
+                        {t.invRows.map(([k, v]) => (
+                          <li key={k}><span className="font-medium text-[#5b6b62]">{k}</span> <bdi>{v}</bdi></li>
+                        ))}
                       </ul>
-                      <QrCode aria-hidden="true" />
+                      <QrCode className="size-[30px] flex-none text-[#0b3d2e]" strokeWidth={1.4} aria-hidden="true" />
                     </div>
-                    <span className="ft-inv-ok"><i><Check aria-hidden="true" /></i>{t.invOk}</span>
-                    <span className="ft-inv-xml"><FileCode aria-hidden="true" /><span>{t.invXml[0]}<small>{t.invXml[1]}</small></span></span>
+                    <span className="mt-1.5 flex items-center gap-[5px] rounded-lg bg-[#d4ebdd] px-[7px] py-1 text-[9px] font-bold text-[#0b3d2e]">
+                      <i className="grid size-3 flex-none place-items-center rounded-full bg-[#0f5a40] text-white">
+                        <Check className="size-[7px]" strokeWidth={3.4} aria-hidden="true" />
+                      </i>
+                      {t.invOk}
+                    </span>
+                    <span className="mt-1 flex items-center gap-1.5 rounded-lg bg-[#c9a24d]/15 px-[7px] py-1 text-[9px] font-bold text-[#0b3d2e]">
+                      <FileCode className="size-3 text-[#0f5a40]" aria-hidden="true" />
+                      <span>{t.invXml[0]}<small className="block text-[7.5px] font-medium text-[#5b6b62]">{t.invXml[1]}</small></span>
+                    </span>
                   </div>
-                </div>
+                </Sat>
 
                 {/* Saudi Arabia - right */}
-                <div className="ft-sat" style={{ "--a": "90deg" } as CSSProperties}>
-                  <div className="ft-saudi ft-card"><MapPin aria-hidden="true" />{t.saudi}</div>
-                </div>
+                <Sat i={1}>
+                  <div className={`inline-flex items-center gap-[5px] rounded-full px-2.5 py-[5px] text-[11px] font-bold whitespace-nowrap text-[#0b3d2e] ${card}`}>
+                    <MapPin className="size-[13px] text-[#ba913d]" aria-hidden="true" />
+                    {t.saudi}
+                  </div>
+                </Sat>
 
                 {/* Multi-branch - bottom */}
-                <div className="ft-sat" style={{ "--a": "180deg" } as CSSProperties}>
-                  <div className="ft-chip ft-card">
-                    <i><Store aria-hidden="true" /></i>
-                    <div>
-                      <b>{t.branchTitle}</b>
-                      <small>{t.branchSub}</small>
-                      <span className="ft-status"><i><Check aria-hidden="true" /></i>{t.branchStatus}</span>
-                    </div>
-                  </div>
-                </div>
+                <Sat i={2}>
+                  <Chip icon={<Store aria-hidden="true" />} title={t.branchTitle} sub={t.branchSub} status={t.branchStatus} />
+                </Sat>
 
                 {/* ZATCA / FATOORA - left */}
-                <div className="ft-sat" style={{ "--a": "270deg" } as CSSProperties}>
-                  <div className="ft-chip ft-card">
-                    <i><FileText aria-hidden="true" /></i>
-                    <div>
-                      <b>{t.zatcaTitle}</b>
-                      <small>{t.zatcaSub}</small>
-                      <span className="ft-status"><i><Check aria-hidden="true" /></i>{t.zatcaStatus}</span>
-                    </div>
-                  </div>
-                </div>
+                <Sat i={3}>
+                  <Chip icon={<FileText aria-hidden="true" />} title={t.zatcaTitle} sub={t.zatcaSub} status={t.zatcaStatus} />
+                </Sat>
               </div>
             </div>
           </div>
@@ -265,14 +277,12 @@ export default function FeaturesPage() {
       {/* "Explore Features" button is anchor par scroll karta hai */}
       <div id="features" />
 
-      {/* ===== Multi-Branch Management ===== */}
       <MultiBranch lang={lang} />
       <InventoryMobile lang={lang} />
-      <AIIntegration lang={lang}/>
-      <GrowGlobally lang={lang}/>
-      <DemoForm lang={lang}/>
-      
-   
+      <AIIntegration lang={lang} />
+      <GrowGlobally lang={lang} />
+      <DemoForm lang={lang} />
+
       {/* Agle sections yahan aayenge */}
     </main>
   );

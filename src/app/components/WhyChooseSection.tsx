@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { BarChart3, Headphones, ShieldCheck, Star, Zap } from "lucide-react";
-import theme from "../lib/theme";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const c = theme.colors;
-const e = theme.effects;
+gsap.registerPlugin(ScrollTrigger);
 
 const text = {
   en: {
@@ -38,8 +38,10 @@ const text = {
 };
 
 const icons = [Zap, ShieldCheck, Headphones, BarChart3];
-// How far each row sits along the curve (px)
-const offsets = [48, 68, 40, 0];
+
+// Tailwind needs full class names (no string building), so offsets are written out.
+// Each row sits further along the curve: 48px, 68px, 40px, 0px (+56px for the icon gutter).
+const offsets = ["sm:ms-[104px]", "sm:ms-[124px]", "sm:ms-[96px]", "sm:ms-14"];
 
 type Lang = "en" | "ar";
 
@@ -65,101 +67,119 @@ export default function WhyChooseSection() {
   const t = text[lang];
   const ref = useRef<HTMLElement>(null);
 
-  // Animations replay every time a block scrolls into view
   useEffect(() => {
-    const blocks = ref.current?.querySelectorAll(".why-anim");
-    if (!blocks) return;
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.intersectionRatio >= 0.2) entry.target.classList.add("why-in");
-        else if (!entry.isIntersecting) entry.target.classList.remove("why-in");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const dir = lang === "ar" ? -1 : 1; // mirrors slide direction for RTL
+
+    const ctx = gsap.context(() => {
+      // ONE timeline + ONE trigger (the whole section).
+      // Before, every block had its own trigger, so the short heading block "left" the
+      // viewport early and reversed (hid) while the list below was still on screen.
+      const tl = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        scrollTrigger: {
+          trigger: ref.current,
+          start: "top 70%", // plays when the section top reaches 70% of the viewport
+          end: "bottom 20%", // reverses only after the whole section has scrolled away
+          toggleActions: "play reverse play reverse",
+          invalidateOnRefresh: true,
+        },
       });
-    }, { threshold: [0, 0.2] });
-    blocks.forEach((block) => observer.observe(block));
-    return () => observer.disconnect();
-  }, []);
+
+      tl.from("[data-anim=media]", { opacity: 0, x: -60 * dir, duration: 1.2 }, 0)
+        .from("[data-anim=head] > *", { opacity: 0, y: 24, duration: 0.8, stagger: 0.1 }, 0.1)
+        .from("[data-anim=item]", { opacity: 0, x: 50 * dir, duration: 0.9, stagger: 0.15 }, 0.3);
+    }, ref);
+
+    return () => ctx.revert();
+  }, [lang]);
 
   return (
-    <section ref={ref} className="why" id="why" dir={lang === "ar" ? "rtl" : "ltr"} aria-labelledby="why-heading">
-      <style jsx global>{`
-        .why{overflow:hidden;padding:40px 5vw;background:linear-gradient(135deg,${c.white},${c.cream});color:${c.ink};font-family:${theme.typography.primary}}
-        .why-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:32px;max-width:1060px;margin:0 auto}
-        .why-media{position:relative;isolation:isolate}
-        .why-media img{position:relative;left:1rem;display:block;width:100%;height:auto}
-        .why-circle{position:absolute;z-index:-1;top:16%;left:6%;width:68%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,${c.green},${c.mint} 75%);opacity:.55}
-        .why-dots{position:absolute;z-index:-1;top:4%;left:4%;width:80px;height:52px;background:radial-gradient(${c.gold} 2px,transparent 2.5px) 0 0/16px 16px;opacity:.45}
-        .why-spark{position:absolute;top:13%;left:9%;width:44px;height:44px}
-        .why-media{opacity:0;translate:-60px 0;transition:opacity 1s ease,translate 1.2s cubic-bezier(.16,1,.3,1)}
-        .why-head>*{opacity:0;translate:0 24px;transition:opacity .7s ease,translate .9s cubic-bezier(.16,1,.3,1)}
-        .why-head h2{transition-delay:.1s}.why-head p{transition-delay:.2s}
-        .why-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid #fff;border-radius:999px;background:linear-gradient(180deg,#fff 0%,#f6f6f4 100%);box-shadow:inset 0 2px 0 #fff,inset 0 -2px 3px rgba(20,45,32,.08),0 3px 0 #e4e1d8,0 6px 0 rgba(186,145,61,.28),0 12px 18px rgba(20,45,32,.16);color:${c.forestDeep};font-size:13px;font-weight:${theme.typography.displayWeight}}
-        .why h2{margin:14px 0 10px;color:${c.forestDeep};font-size:2rem;font-weight:${theme.typography.displayWeight};line-height:1.18;letter-spacing:-.025em}
-        .why h2 span{display:block}
-        .why h2 span+span{color:${c.gold}}
-        .why-head p{max-width:460px;margin:0;color:${c.muted};font-size:13.5px;line-height:1.55}
-        .why-head p:after{display:block;width:90px;height:3px;margin-top:10px;border-radius:3px;background:${c.gold};content:""}
-        .why-list{position:relative;display:grid;grid-auto-rows:80px;margin:14px 0 0;padding:0;list-style:none}
-        .why-curve{position:absolute;top:0;inset-inline-start:0;width:140px;height:320px;overflow:visible}
-        .why-item{position:relative;display:flex;align-items:center;gap:16px;margin-inline-start:calc(var(--o) + 56px);opacity:0;translate:50px 0;transition:opacity .7s ease var(--d),translate .9s cubic-bezier(.16,1,.3,1) var(--d)}
-        .why-item:before{position:absolute;top:50%;inset-inline-end:100%;width:40px;height:1px;background:${c.gold};content:""}
-        .why-item:after{position:absolute;top:50%;inset-inline-start:-50px;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:${c.gold};box-shadow:0 0 0 4px rgba(186,145,61,.2);content:""}
-        .why-icon{display:grid;width:56px;height:56px;flex:none;place-items:center;border-radius:50%;background:linear-gradient(145deg,${c.white},${c.creamDeep});box-shadow:${e.icon};color:${c.forest};transition:scale .3s ease}
-        .why-item:hover .why-icon{scale:1.07}
-        .why-icon svg{filter:drop-shadow(1px 2px 0 rgba(186,145,61,.55))}
-        .why-item h3{margin:0 0 3px;color:${c.forestDeep};font-size:15px;font-weight:${theme.typography.displayWeight};line-height:1.3}
-        .why-item p{max-width:280px;margin:0;font-size:12px;line-height:1.45}
-        .why-in.why-media,.why-in.why-head>*,.why-in .why-item{opacity:1;translate:none}
-        .why[dir=rtl] .why-media{translate:60px 0}
-        .why[dir=rtl] .why-media.why-in{translate:none}
-        .why[dir=rtl] .why-item{translate:-50px 0}
-        .why[dir=rtl] .why-in .why-item{translate:none}
-        .why[dir=rtl] .why-curve{transform:scaleX(-1)}
-        .why[dir=rtl] h2{letter-spacing:0;line-height:1.45}
-        @media(max-width:900px){.why-wrap{grid-template-columns:1fr;max-width:560px}.why h2{font-size:1.75rem}}
-        @media(max-width:560px){
-          .why{padding:36px 20px}
-          .why h2{font-size:1.6rem}
-          .why-curve,.why-item:before,.why-item:after{display:none}
-          .why-list{grid-auto-rows:auto;gap:18px;margin-top:22px}
-          .why-item{margin-inline-start:0}
-          .why-icon{width:50px;height:50px}
-        }
-        @media(prefers-reduced-motion:reduce){.why .why-media,.why .why-head>*,.why .why-item{opacity:1;translate:none!important;transition:none}}
-      `}</style>
-
-      <div className="why-wrap">
-        <div className="why-media why-anim">
-          <span className="why-circle" aria-hidden="true" />
-          <span className="why-dots" aria-hidden="true" />
-          <svg className="why-spark" viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M6 36l18 5M12 18l16 14M34 6l5 18" stroke={c.gold} strokeWidth="5" strokeLinecap="round" />
-          </svg>
-          {/* public/hero/why.png */}
-          <Image src="/hero/why2.png" alt={t.alt} width={900} height={800} sizes="(max-width: 900px) 100vw, 55vw" />
+    <section
+      ref={ref}
+      id="why"
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      aria-labelledby="why-heading"
+      className="relative overflow-x-clip bg-[radial-gradient(circle_at_50%_65%,#ffffff_0,#fdf8ef_70%)] px-5 pt-[70px] pb-20 text-[#1a2b22] sm:px-[5vw]"
+    >
+      <div className="mx-auto grid max-w-[1060px] items-center gap-8 min-[901px]:grid-cols-[1.05fr_.95fr] max-[900px]:max-w-[560px]">
+        {/* Image */}
+        <div data-anim="media" className="relative isolate [container-type:inline-size]">
+          {/* circle: 68% wide, 6% from the start edge, sitting on the bottom */}
+          <span
+            aria-hidden="true"
+            className="absolute bottom-0 start-[6%] -z-10 aspect-square w-[68%] rounded-full bg-gradient-to-br from-[#5fa886] to-[#bfe3cf] opacity-55"
+          />
+          {/* mask = full image above the circle + circle-shaped area below,
+              so head/hands can pop out but the body is cut at the circle edge */}
+          <Image
+            src="/hero/why2.png"
+            alt={t.alt}
+            width={900}
+            height={900}
+            sizes="(max-width: 900px) 100vw, 55vw"
+            className="relative left-4 block h-auto w-full rtl:right-4 rtl:left-auto [-webkit-mask:linear-gradient(#000,#000)_0_0/100%_calc(100%_-_8cqw)_no-repeat,radial-gradient(circle_34cqw_at_calc(40cqw_-_1rem)_calc(100%_-_34cqw),#000_99%,transparent_100%)_no-repeat] [mask:linear-gradient(#000,#000)_0_0/100%_calc(100%_-_8cqw)_no-repeat,radial-gradient(circle_34cqw_at_calc(40cqw_-_1rem)_calc(100%_-_34cqw),#000_99%,transparent_100%)_no-repeat] rtl:[-webkit-mask:linear-gradient(#000,#000)_0_0/100%_calc(100%_-_8cqw)_no-repeat,radial-gradient(circle_34cqw_at_calc(60cqw_+_1rem)_calc(100%_-_34cqw),#000_99%,transparent_100%)_no-repeat] rtl:[mask:linear-gradient(#000,#000)_0_0/100%_calc(100%_-_8cqw)_no-repeat,radial-gradient(circle_34cqw_at_calc(60cqw_+_1rem)_calc(100%_-_34cqw),#000_99%,transparent_100%)_no-repeat]"
+          />
         </div>
 
+        {/* Content */}
         <div>
-          <div className="why-head why-anim">
-            <span className="why-badge"><Star size={17} aria-hidden="true" /> {t.badge}</span>
-            <h2 id="why-heading">
-              <span>{t.title1} </span>
-              <span>{t.title2}</span>
+          <div data-anim="head">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white bg-gradient-to-b from-white to-[#f6f6f4] px-4 py-[7px] text-[13px] font-bold text-[#0b3d2e] shadow-[inset_0_2px_0_#fff,inset_0_-2px_3px_rgba(20,45,32,.08),0_3px_0_#e4e1d8,0_6px_0_rgba(186,145,61,.28),0_12px_18px_rgba(20,45,32,.16)]">
+              <Star size={17} aria-hidden="true" /> {t.badge}
+            </span>
+
+            <h2
+              id="why-heading"
+              className="mt-3.5 mb-2.5 text-[1.6rem] leading-[1.18] font-bold tracking-tight text-[#0b3d2e] sm:text-[1.75rem] min-[901px]:text-[2rem] rtl:leading-[1.45] rtl:tracking-normal"
+            >
+              <span className="block">{t.title1}</span>
+              <span className="block text-[#ba913d]">{t.title2}</span>
             </h2>
-            <p>{t.sub}</p>
+
+            <p className="max-w-[460px] text-[13.5px] leading-[1.55] text-[#5b6b62]">{t.sub}</p>
+            <span className="mt-2.5 block h-[3px] w-[90px] rounded-sm bg-[#ba913d]" />
           </div>
 
-          <ul className="why-list why-anim">
-            <svg className="why-curve" viewBox="0 0 140 336" preserveAspectRatio="none" fill="none" aria-hidden="true">
-              <path d="M60 42C72 66 80 96 80 126S62 182 52 210 30 282 12 294" stroke={c.gold} strokeWidth="1.5" />
+          <ul data-anim="list" className="relative mt-5 flex flex-col gap-5 pb-8 max-sm:gap-[18px] sm:gap-0">
+            {/* Desktop rows are exactly 88px tall (4 x 88 = 352), and the curve is drawn on the
+                same 352px grid: it passes through each row centre (y = 44, 132, 220, 308)
+                at x = 60, 80, 52, 12, which is where the dots sit. */}
+            <svg
+              className="absolute start-0 top-0 hidden h-[352px] w-[140px] overflow-visible sm:block rtl:-scale-x-100"
+              viewBox="0 0 140 352"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M60 44C72 69 80 100 80 132S62 190 52 220 30 296 12 308" stroke="#ba913d" strokeWidth="1.5" />
             </svg>
+
             {t.items.map(([title, body], i) => {
               const Icon = icons[i];
               return (
-                <li className="why-item" key={i} style={{ "--o": `${offsets[i]}px`, "--d": `${i * 0.15}s` } as CSSProperties}>
-                  <span className="why-icon" aria-hidden="true"><Icon size={26} strokeWidth={2.4} /></span>
+                <li
+                  key={i}
+                  data-anim="item"
+                  className={`group relative flex items-center gap-4 sm:h-[88px] ${offsets[i]}`}
+                >
+                  {/* connector line + dot (desktop only) */}
+                  <span aria-hidden="true" className="absolute end-full top-1/2 hidden h-px w-10 bg-[#ba913d] sm:block" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -start-12 top-1/2 hidden size-2 -translate-y-1/2 rounded-full bg-[#ba913d] ring-[3px] ring-[#ba913d]/20 sm:block"
+                  />
+
+                  <span
+                    aria-hidden="true"
+                    className="grid size-[50px] flex-none place-items-center rounded-full bg-gradient-to-br from-white to-[#f3ead8] text-[#0f5a40] shadow-[0_6px_0_#cfe0d5,0_10px_16px_rgba(20,45,32,.18)] transition-transform duration-300 group-hover:scale-110 sm:size-14"
+                  >
+                    <Icon size={26} strokeWidth={2.4} className="drop-shadow-[1px_2px_0_rgba(186,145,61,.55)]" />
+                  </span>
+
                   <div>
-                    <h3>{title}</h3>
-                    <p>{body}</p>
+                    <h3 className="mb-[3px] text-[15px] leading-[1.3] font-bold text-[#0b3d2e]">{title}</h3>
+                    <p className="max-w-[280px] text-xs leading-[1.45]">{body}</p>
                   </div>
                 </li>
               );

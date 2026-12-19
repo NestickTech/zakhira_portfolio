@@ -117,15 +117,15 @@ const css = `
   .ct-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:stretch}
   .ct-grid:not(.in) .ct-info{opacity:0}
   /* Flip cards: front = icon + label, back = data */
-  .ct-info{position:relative;height:200px;perspective:1000px;outline:0}
+  .ct-info{position:relative;height:170px;perspective:1000px;outline:0}
   .ct-grid.in .ct-info{animation:ct-rise .8s cubic-bezier(.2,.8,.2,1) var(--d) backwards}
   .ct-flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
   .ct-info:hover .ct-flip,.ct-info:focus .ct-flip,.ct-info:focus-within .ct-flip{transform:rotateY(180deg)}
-  .ct-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px;text-align:center;text-decoration:none;color:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .ct-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center;text-decoration:none;color:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden}
   .ct-back{transform:rotateY(180deg)}
-  .ct-ico{display:grid;place-items:center;width:56px;height:56px;margin-bottom:6px;border-radius:50%;background:linear-gradient(180deg,#0a6a50 0%,${c.forest} 100%);color:${c.white};box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 3px 6px rgba(20,45,32,.2)}
-  .ct-ico svg{width:24px;height:24px}
-  .ct-info h2{margin:0;color:${c.forestDeep};font-size:1.1rem;font-weight:700}
+  .ct-ico{display:grid;place-items:center;width:48px;height:48px;margin-bottom:4px;border-radius:50%;background:linear-gradient(180deg,#0a6a50 0%,${c.forest} 100%);color:${c.white};box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 3px 6px rgba(20,45,32,.2)}
+  .ct-ico svg{width:21px;height:21px}
+  .ct-info h2{margin:0;color:${c.forestDeep};font-size:1rem;font-weight:700}
   .ct-info b{color:${c.forestDeep};font-size:15px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
   .ct-info p{font-size:12.5px}
 
@@ -217,9 +217,9 @@ export default function ContactPage() {
 
       <header className="ct-hero">
         <div className="ct-hero-in">
-          <span className="ct-badge"><Sparkles strokeWidth={2.4} aria-hidden="true" /> {t.badge}</span>
-          <h1>{t.title} <em>{t.highlight}</em> {t.tail}</h1>
-          <p>{t.sub}</p>
+          <span className="ct-badge relative -top-6"><Sparkles strokeWidth={2.4} aria-hidden="true" /> {t.badge}</span>
+          <h1 className="relative -top-6">{t.title} <em>{t.highlight}</em> {t.tail}</h1>
+          <p className="relative -top-4">{t.sub}</p>
         </div>
       </header>
 

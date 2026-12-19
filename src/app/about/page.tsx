@@ -63,8 +63,8 @@ const css = `
   .ab p{margin:0;color:${c.muted};font-size:14px;line-height:1.6}
   .ab a{cursor:pointer}
 
-  /* Hero */
-  .ah{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:26px;min-height:100vh;min-height:100svh;padding:120px max(20px,calc((100% - 1100px) / 2)) 40px;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary};text-align:center}
+  /* Hero (top gap = Pricing / Features jaisa: 132px, mobile 144px) */
+  .ah{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:26px;min-height:100vh;min-height:100svh;padding:132px max(20px,calc((100% - 1100px) / 2)) 40px;background:${c.cream};color:${c.ink};font-family:${theme.typography.primary};text-align:center}
   .ah::before{content:"";position:absolute;inset:0;z-index:-1;background:url(${BG_IMG}) center/cover no-repeat,${c.cream}}
   .ah::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 70% 55% at 50% 32%,${c.cream} 0%,transparent 100%);opacity:.8}
   .ah-top>*{animation:ah-rise .8s cubic-bezier(.2,.8,.2,1) both}
@@ -72,7 +72,7 @@ const css = `
   .ah-row,.ah-pill{animation:ah-rise .9s cubic-bezier(.2,.8,.2,1) .3s both}
 
   /* Heading (sizes Contact page jaise) */
-  .ah-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:linear-gradient(180deg,#ffffff 0%,#f6f6f4 100%);border:1px solid #fff;color:${c.forestDeep};font-size:12.5px;font-weight:700;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 3px rgba(20,45,32,.08),0 3px 0 #e4e1d8,0 6px 0 rgba(186,145,61,.28),0 14px 22px rgba(20,45,32,.18);transform:translateY(6px)}
+  .ah-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:linear-gradient(180deg,#ffffff 0%,#f6f6f4 100%);border:1px solid #fff;color:${c.forestDeep};font-size:12.5px;font-weight:700;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 3px rgba(20,45,32,.08),0 3px 0 #e4e1d8,0 6px 0 rgba(186,145,61,.28),0 14px 22px rgba(20,45,32,.18)}
   .ah-badge svg{width:15px;height:15px;color:${c.green}}
   .ah h1{margin:16px 0 12px;color:${c.forestDeep};font-size:clamp(27px,3.2vw,42px);font-weight:750;letter-spacing:-.035em;line-height:1.15}
   .ah h1 em{position:relative;display:inline-block;font-style:normal}
@@ -125,7 +125,7 @@ const css = `
   }
   @media(max-width:1000px){
     .ab{margin-top:-84px}
-    .ah{padding-top:128px}
+    .ah{padding-top:144px}
   }
   @media(max-width:900px){
     .ah-row{grid-template-columns:1fr;gap:28px}
@@ -157,9 +157,9 @@ export default function AboutPage() {
       {/* Hero */}
       <header className="ah">
         <div className="ah-top">
-          <span className="ah-badge"><BookOpen strokeWidth={2.4} aria-hidden="true" /> {t.badge}</span>
-          <h1>{t.title} <em>{t.highlight}</em></h1>
-          <div className="ah-text">
+          <span className="ah-badge relative top-4"><BookOpen strokeWidth={2.4} aria-hidden="true" /> {t.badge}</span>
+          <h1 className="relative top-4">{t.title} <em>{t.highlight}</em></h1>
+          <div className="ah-text relative top-4">
             <p>{t.p1}</p>
             <p>{t.p2}</p>
           </div>

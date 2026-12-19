@@ -275,13 +275,13 @@ export default function ModulesPage() {
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <header className="mp-hero">
         <div className="mp-hero-in">
-          <div className="mp-copy">
+          <div className="mp-copy relative -top-8">
             <span className="mp-badge"><BarChart3 strokeWidth={2.6} aria-hidden="true" /> {t.badge}</span>
             <h1><span>{t.title} <em>{t.highlight}</em></span><span>{t.tail}</span></h1>
             <p>{t.sub}</p>
             <div className="mp-points">{t.points.map((x) => <span key={x}><Check size={12} />{x}</span>)}</div>
             <div className="mp-actions">
-              <button type="button" className="demo-button mp-demo" onClick={() => { setActive("contact"); document.getElementById("modules")?.scrollIntoView({ behavior: "smooth" }); }}>{t.contact} <ArrowRight /></button>
+              <button type="button" className="mp-demo flex items-center justify-center gap-2 rounded-full bg-forest px-5 font-semibold text-white shadow-[0_8px_16px_rgba(6,71,51,.22)] transition-transform duration-300 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold motion-reduce:transition-none" onClick={() => { setActive("contact"); document.getElementById("modules")?.scrollIntoView({ behavior: "smooth" }); }}>{t.contact} <ArrowRight className="size-[max(16px,calc(19*var(--u)))] rtl:scale-x-[-1]" /></button>
             </div>
           </div>
           <div className="mp-visual">
